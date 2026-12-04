@@ -1,36 +1,54 @@
 class ProductsController < ApplicationController
-  before_action :set_product, only: [ :show, :update ]
+  before_action :set_product, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    products = current_shop.products.order(:id)
-    render json: products.map { |product| product_json(product) }
+    authorize Product
+    @products = policy_scope(Product).with_attached_image.order(:title)
   end
 
   def show
-    render json: product_json(@product)
+  end
+
+  def new
+    @product = authorize current_shop.products.new
   end
 
   def create
-    product = current_shop.products.create!(product_params)
-    render json: product_json(product), status: :created
+    @product = authorize current_shop.products.new(product_params)
+
+    if @product.save
+      redirect_to @product, notice: "Product created."
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  def edit
   end
 
   def update
-    @product.update!(product_params)
-    render json: product_json(@product)
+    if @product.update(product_params)
+      redirect_to @product, notice: "Product updated."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def destroy
+    if @product.destroy
+      redirect_to products_path, notice: "Product deleted."
+    else
+      redirect_to @product, alert: @product.errors.full_messages.to_sentence
+    end
   end
 
   private
 
   def set_product
-    @product = current_shop.products.find(params[:id])
+    @product = authorize policy_scope(Product).find(params[:id])
   end
 
   def product_params
-    params.require(:product).permit(:title, :sku, :price_cents, :stock)
-  end
-
-  def product_json(product)
-    product.slice(:id, :title, :sku, :price_cents, :stock)
+    params.require(:product).permit(:title, :sku, :price, :stock, :image, :remove_image)
   end
 end

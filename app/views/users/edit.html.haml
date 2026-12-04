@@ -1,0 +1,7 @@
+- content_for :title, "Edit #{@user.name}"
+
+.page-header
+  %h1= "Edit #{@user.name}"
+
+.card
+  = render "form", user: @user

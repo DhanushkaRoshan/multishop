@@ -1,0 +1,37 @@
+- content_for :title, "Team"
+
+.page-header
+  %h1 Team
+  - if policy(User).create?
+    = link_to "Add member", new_user_path, class: "button"
+
+.card.table-card
+  %table
+    %thead
+      %tr
+        %th Name
+        %th Email
+        %th Role
+        %th
+    %tbody
+      - @users.each do |user|
+        %tr
+          %td= user.name
+          %td= user.email_address
+          %td= user.role.humanize
+          %td.num
+            .actions
+              - if policy(user).edit?
+                = link_to "Edit", edit_user_path(user)
+              - if policy(user).destroy?
+                = button_to "Remove", user, method: :delete, class: "link-button", form: { onsubmit: "return confirm('Remove #{user.name} from the team?')" }
+
+.card
+  %h2 What each role can do
+  %dl.details
+    %dt Admin
+    %dd Everything, including managing the team, shop settings and deleting products.
+    %dt Manager
+    %dd Create and edit products, place and cancel orders, see revenue.
+    %dt Staff
+    %dd View products and orders, and place new orders.

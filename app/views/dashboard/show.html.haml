@@ -1,0 +1,45 @@
+- content_for :title, "Dashboard"
+
+.page-header
+  %h1= "Hello, #{current_user.name}"
+  - if policy(Order).create?
+    = link_to "New order", new_order_path, class: "button"
+
+.stats
+  .stat
+    .stat-label Products
+    .stat-value= @products_count
+  .stat
+    .stat-label Pending orders
+    .stat-value= @pending_count
+  - if @revenue_cents
+    .stat
+      .stat-label Paid revenue
+      .stat-value= money(@revenue_cents)
+
+.grid-2
+  .card
+    %h2 Recent orders
+    - if @recent_orders.any?
+      %table
+        %tbody
+          - @recent_orders.each do |order|
+            %tr
+              %td= link_to "##{order.id}", order
+              %td= order.customer_email
+              %td= status_badge(order.status)
+              %td.num= money(order.total_cents)
+    - else
+      %p.empty No orders yet.
+
+  .card
+    %h2 Low stock
+    - if @low_stock.any?
+      %table
+        %tbody
+          - @low_stock.each do |product|
+            %tr
+              %td= link_to product.title, product
+              %td.num.low-stock= product.stock
+    - else
+      %p.empty All products are well stocked.
