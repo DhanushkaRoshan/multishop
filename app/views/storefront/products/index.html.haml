@@ -1,0 +1,8 @@
+.page-header
+  %h1= @shop.name
+
+- if @products.any?
+  .product-grid
+    = render partial: "product_tile", collection: @products, as: :product
+- else
+  %p.empty This shop has no products yet. Check back soon.

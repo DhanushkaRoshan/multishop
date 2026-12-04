@@ -1,0 +1,40 @@
+- content_for :title, "Your cart"
+
+.page-header
+  %h1 Your cart
+
+- if cart.empty?
+  %p.empty
+    Your cart is empty.
+    = link_to "Browse products", storefront_root_path(@shop.slug)
+- else
+  .card.table-card
+    %table
+      %thead
+        %tr
+          %th Product
+          %th.num Price
+          %th.num Quantity
+          %th.num Subtotal
+          %th
+      %tbody
+        - cart.lines.each do |line|
+          %tr
+            %td= link_to line.product.title, storefront_product_path(@shop.slug, line.product)
+            %td.num= money(line.product.price_cents)
+            %td.num
+              = form_with url: storefront_cart_item_path(@shop.slug, line.product), method: :patch, class: "inline-form" do |form|
+                = form.number_field :quantity, value: line.quantity, min: 0, max: line.product.stock, "aria-label": "Quantity of #{line.product.title}"
+                = form.submit "Update", class: "button button-secondary"
+            %td.num= money(line.subtotal_cents)
+            %td.num= button_to "Remove", storefront_cart_item_path(@shop.slug, line.product), method: :delete, class: "link-button"
+        %tr
+          %td{ colspan: 3 }
+            %strong Total
+          %td.num
+            %strong= money(cart.total_cents)
+          %td
+
+  .actions
+    = link_to "Checkout", new_storefront_checkout_path(@shop.slug), class: "button"
+    = link_to "Keep shopping", storefront_root_path(@shop.slug), class: "button button-secondary"

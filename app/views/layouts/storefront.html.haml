@@ -1,0 +1,25 @@
+!!!
+%html
+  %head
+    %meta{ charset: "utf-8" }
+    %meta{ name: "viewport", content: "width=device-width,initial-scale=1" }
+    %title= content_for?(:title) ? "#{yield(:title)} · #{@shop.name}" : @shop.name
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag "application"
+  %body.store
+    %header.topbar
+      .topbar-inner
+        = link_to @shop.name, storefront_root_path(@shop.slug), class: "brand"
+        %nav.main-nav
+          = link_to "Products", storefront_root_path(@shop.slug)
+        = link_to storefront_cart_path(@shop.slug), class: "cart-link" do
+          Cart
+          - if cart.count.positive?
+            %span.cart-count= cart.count
+    %main.container
+      - flash.each do |type, message|
+        .flash{ class: "flash-#{type}" }= message
+      = yield
+    %footer.store-footer
+      Secure payments by Stripe

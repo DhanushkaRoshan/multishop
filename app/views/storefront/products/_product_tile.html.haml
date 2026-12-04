@@ -1,0 +1,10 @@
+.product-tile
+  = link_to storefront_product_path(@shop.slug, product) do
+    = product_image(product)
+  .product-info
+    = link_to product.title, storefront_product_path(@shop.slug, product), class: "product-title"
+    .product-price= money(product.price_cents)
+  - if product.stock.positive?
+    = button_to "Add to cart", storefront_cart_items_path(@shop.slug), params: { product_id: product.id }, class: "button"
+  - else
+    %span.sold-out Sold out

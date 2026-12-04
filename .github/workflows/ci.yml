@@ -22,7 +22,6 @@ jobs:
       RAILS_ENV: test
       DB_USER: multishop
       DB_PASSWORD: multishop
-      PAYMENT_WEBHOOK_SECRET: test_webhook_secret
 
     steps:
       - name: Checkout code
