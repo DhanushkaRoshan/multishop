@@ -1,0 +1,20 @@
+- content_for :title, "Shop settings"
+
+.page-header
+  %h1 Shop settings
+
+.card
+  = render "shared/errors", record: @shop
+
+  = form_with model: @shop, url: shop_path, method: :patch do |form|
+    .field
+      = form.label :name, "Shop name"
+      = form.text_field :name, required: true
+    .field
+      = form.label :slug, "Store address"
+      = form.text_field :slug, required: true
+      .hint
+        Your store is at
+        = link_to storefront_root_url(@shop.slug_in_database), storefront_root_url(@shop.slug_in_database), target: "_blank"
+        \. Changing this breaks old links.
+    = form.submit "Save"

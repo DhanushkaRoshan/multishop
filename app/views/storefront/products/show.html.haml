@@ -1,0 +1,19 @@
+- content_for :title, @product.title
+
+.product-detail
+  = product_image(@product, size: "large")
+  .card
+    %h1= @product.title
+    .product-price.product-price-large= money(@product.price_cents)
+    - if @product.stock.positive?
+      %p.hint= @product.stock <= 3 ? "Only #{@product.stock} left" : "In stock"
+      = form_with url: storefront_cart_items_path(@shop.slug) do |form|
+        = hidden_field_tag :product_id, @product.id
+        .field
+          = form.label :quantity
+          = form.number_field :quantity, value: 1, min: 1, max: @product.stock
+        = form.submit "Add to cart"
+    - else
+      %p.sold-out Sold out
+
+= link_to "Back to all products", storefront_root_path(@shop.slug)

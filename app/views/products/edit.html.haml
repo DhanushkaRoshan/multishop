@@ -1,0 +1,7 @@
+- content_for :title, "Edit #{@product.title}"
+
+.page-header
+  %h1= "Edit #{@product.title}"
+
+.card
+  = render "form", product: @product

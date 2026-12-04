@@ -1,26 +1,26 @@
-class ApplicationController < ActionController::API
-  before_action :authenticate_shop!
+class ApplicationController < ActionController::Base
+  include Authentication
+  include Pundit::Authorization
 
-  rescue_from ActiveRecord::RecordNotFound do
-    render json: { error: "Not found" }, status: :not_found
-  end
+  helper_method :current_user, :current_shop
 
-  rescue_from ActiveRecord::RecordInvalid do |error|
-    render json: { errors: error.record.errors.full_messages }, status: :unprocessable_content
-  end
-
-  rescue_from ActionController::ParameterMissing do |error|
-    render json: { errors: [ error.message ] }, status: :bad_request
-  end
+  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
   private
 
-  attr_reader :current_shop
+  def current_user
+    Current.user
+  end
 
-  def authenticate_shop!
-    token = request.headers["Authorization"].to_s.delete_prefix("Bearer ")
-    @current_shop = Shop.find_by(api_token: token) if token.present?
+  def current_shop
+    current_user&.shop
+  end
 
-    render json: { error: "Unauthorized" }, status: :unauthorized unless @current_shop
+  def user_not_authorized
+    redirect_to root_path, alert: "You don't have permission to do that."
+  end
+
+  def without_blank_password(permitted)
+    permitted[:password].blank? ? permitted.except(:password, :password_confirmation) : permitted
   end
 end

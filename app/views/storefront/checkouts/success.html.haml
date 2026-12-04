@@ -1,0 +1,23 @@
+- content_for :title, "Thank you"
+
+.card
+  %h1 Thank you for your order!
+  - if @order.paid?
+    %p= "Your payment was received. Order ##{@order.id} is confirmed."
+  - else
+    %p= "We're confirming your payment for order ##{@order.id}. This usually takes a few seconds."
+  %p.hint= "A receipt will be sent to #{@order.customer_email}."
+
+  %table
+    %tbody
+      - @order.order_items.each do |item|
+        %tr
+          %td= "#{item.quantity} × #{item.product.title}"
+          %td.num= money(item.unit_price_cents * item.quantity)
+      %tr
+        %td
+          %strong Total
+        %td.num
+          %strong= money(@order.total_cents)
+
+= link_to "Continue shopping", storefront_root_path(@shop.slug)

@@ -1,0 +1,23 @@
+= render "shared/errors", record: user
+
+= form_with model: user do |form|
+  .field
+    = form.label :name
+    = form.text_field :name, required: true
+  .field
+    = form.label :email_address
+    = form.email_field :email_address, required: true
+  .field
+    = form.label :role
+    = form.select :role, User.roles.keys.map { |role| [ role.humanize, role ] }
+  .field
+    = form.label :password
+    = form.password_field :password, required: user.new_record?, autocomplete: "new-password", maxlength: 72
+    - if user.persisted?
+      .hint Leave blank to keep the current password.
+  .field
+    = form.label :password_confirmation
+    = form.password_field :password_confirmation, required: user.new_record?, autocomplete: "new-password", maxlength: 72
+  .actions
+    = form.submit
+    = link_to "Cancel", users_path, class: "button button-secondary"

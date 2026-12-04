@@ -1,0 +1,30 @@
+- content_for :title, "Checkout"
+
+.page-header
+  %h1 Checkout
+
+.grid-2
+  .card
+    %h2 Your details
+    = form_with url: storefront_checkout_path(@shop.slug) do |form|
+      = hidden_field_tag :idempotency_key, @idempotency_key
+      .field
+        = form.label :customer_email, "Email"
+        = form.email_field :customer_email, required: true, autofocus: true, autocomplete: "email"
+        .hint We'll send your receipt here.
+      = form.submit "Continue to payment"
+    %p.hint You'll be taken to Stripe to pay securely.
+
+  .card
+    %h2 Order summary
+    %table
+      %tbody
+        - cart.lines.each do |line|
+          %tr
+            %td= "#{line.quantity} × #{line.product.title}"
+            %td.num= money(line.subtotal_cents)
+        %tr
+          %td
+            %strong Total
+          %td.num
+            %strong= money(cart.total_cents)

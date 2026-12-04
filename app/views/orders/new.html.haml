@@ -1,0 +1,35 @@
+- content_for :title, "New order"
+
+.page-header
+  %h1 New order
+
+- if @products.empty?
+  %p.empty There are no products in stock right now.
+- else
+  = form_with scope: :order, url: orders_path do |form|
+    = hidden_field_tag :idempotency_key, @idempotency_key
+    .card
+      .field
+        = form.label :customer_email
+        = form.email_field :customer_email, required: true, value: params.dig(:order, :customer_email)
+
+    .card.table-card
+      %table
+        %thead
+          %tr
+            %th Product
+            %th.num Price
+            %th.num In stock
+            %th.num Quantity
+        %tbody
+          - @products.each do |product|
+            %tr
+              %td= product.title
+              %td.num= money(product.price_cents)
+              %td.num= product.stock
+              %td.num
+                = number_field_tag "order[quantities][#{product.id}]", params.dig(:order, :quantities, product.id.to_s) || 0, min: 0, max: product.stock, "aria-label": "Quantity of #{product.title}"
+
+    .actions
+      = form.submit "Place order"
+      = link_to "Cancel", orders_path, class: "button button-secondary"

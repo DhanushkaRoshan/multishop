@@ -1,0 +1,32 @@
+- content_for :title, "Orders"
+
+.page-header
+  %h1 Orders
+  - if policy(Order).create?
+    = link_to "New order", new_order_path, class: "button"
+
+.filters
+  = link_to "All", orders_path, class: ("active" if params[:status].blank?)
+  - Order.statuses.each_key do |status|
+    = link_to status.humanize, orders_path(status: status), class: ("active" if params[:status] == status)
+
+- if @orders.any?
+  .card.table-card
+    %table
+      %thead
+        %tr
+          %th Order
+          %th Customer
+          %th Status
+          %th Placed
+          %th.num Total
+      %tbody
+        - @orders.each do |order|
+          %tr
+            %td= link_to "##{order.id}", order
+            %td= order.customer_email
+            %td= status_badge(order.status)
+            %td= l(order.created_at, format: :short)
+            %td.num= money(order.total_cents)
+- else
+  %p.empty No orders found.

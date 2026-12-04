@@ -1,0 +1,28 @@
+= render "shared/errors", record: product
+
+= form_with model: product do |form|
+  .field
+    = form.label :title
+    = form.text_field :title, required: true
+  .field
+    = form.label :sku, "SKU"
+    = form.text_field :sku, required: true
+  .field
+    = form.label :price
+    = form.number_field :price, step: 0.01, min: 0, required: true
+  .field
+    = form.label :stock
+    = form.number_field :stock, min: 0, step: 1, required: true
+  .field
+    = form.label :image
+    - if product.image.attached? && product.image.attachment.persisted?
+      .current-image
+        = product_image(product, size: "thumb")
+        %label.checkbox
+          = form.check_box :remove_image
+          Remove image
+    = form.file_field :image, accept: Product::IMAGE_TYPES.join(",")
+    .hint PNG, JPEG, WebP or GIF, up to 5 MB. Square images look best.
+  .actions
+    = form.submit
+    = link_to "Cancel", product.persisted? ? product : products_path, class: "button button-secondary"

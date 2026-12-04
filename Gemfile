@@ -13,7 +13,15 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# The modern asset pipeline for Rails [https://github.com/rails/propshaft]
+gem "propshaft", "~> 1.3"
+# Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
+gem "bcrypt", "~> 3.1"
+
 gem "sidekiq", "~> 8.0"
+gem "haml-rails", "~> 3.1"
+gem "pundit", "~> 2.5"
+gem "stripe", "~> 21.1"
 
 group :development, :test do
   gem "dotenv-rails"

@@ -1,0 +1,45 @@
+- content_for :title, "Order ##{@order.id}"
+
+.page-header
+  %h1
+    = "Order ##{@order.id}"
+    = status_badge(@order.status)
+  - if policy(@order).cancel?
+    = button_to "Cancel order", cancel_order_path(@order), class: "button button-danger", form: { onsubmit: "return confirm('Cancel this order and return the stock?')" }
+
+.card
+  %dl.details
+    %dt Customer
+    %dd= @order.customer_email
+    %dt Placed
+    %dd= l(@order.created_at, format: :long)
+    - if @order.paid_at
+      %dt Paid
+      %dd= l(@order.paid_at, format: :long)
+    - if @order.stripe_checkout_session_id
+      %dt Stripe session
+      %dd
+        %code= @order.stripe_checkout_session_id
+
+.card.table-card
+  %table
+    %thead
+      %tr
+        %th Product
+        %th.num Unit price
+        %th.num Qty
+        %th.num Subtotal
+    %tbody
+      - @order.order_items.each do |item|
+        %tr
+          %td= link_to item.product.title, item.product
+          %td.num= money(item.unit_price_cents)
+          %td.num= item.quantity
+          %td.num= money(item.unit_price_cents * item.quantity)
+      %tr
+        %td{ colspan: 3 }
+          %strong Total
+        %td.num
+          %strong= money(@order.total_cents)
+
+= link_to "Back to orders", orders_path

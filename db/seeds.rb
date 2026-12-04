@@ -5,6 +5,7 @@ demo_shops = {
 
 demo_shops.each do |name, products|
   shop = Shop.find_or_create_by!(name: name)
+  domain = "#{name.parameterize}.test"
 
   products.each do |title, sku, price_cents, stock|
     shop.products.find_or_create_by!(sku: sku) do |product|
@@ -14,5 +15,13 @@ demo_shops.each do |name, products|
     end
   end
 
-  puts "#{name}: #{shop.api_token}"
+  puts "#{name}  store: http://localhost:3000/store/#{shop.slug}"
+  User.roles.each_key do |role|
+    shop.users.find_or_create_by!(email_address: "#{role}@#{domain}") do |user|
+      user.name = "#{role.capitalize} User"
+      user.role = role
+      user.password = "password123"
+    end
+    puts "  #{role}@#{domain} / password123"
+  end
 end

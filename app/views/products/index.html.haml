@@ -1,0 +1,27 @@
+- content_for :title, "Products"
+
+.page-header
+  %h1 Products
+  - if policy(Product).create?
+    = link_to "New product", new_product_path, class: "button"
+
+- if @products.any?
+  .card.table-card
+    %table
+      %thead
+        %tr
+          %th
+          %th Title
+          %th SKU
+          %th.num Price
+          %th.num Stock
+      %tbody
+        - @products.each do |product|
+          %tr
+            %td.thumb-cell= link_to product_image(product, size: "thumb"), product
+            %td= link_to product.title, product
+            %td= product.sku
+            %td.num= money(product.price_cents)
+            %td.num{ class: ("low-stock" if product.stock <= 3) }= product.stock
+- else
+  %p.empty No products yet.

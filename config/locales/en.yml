@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      product:
+        price_cents: "Price"
+      user:
+        email_address: "Email"

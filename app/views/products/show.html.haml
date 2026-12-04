@@ -1,0 +1,24 @@
+- content_for :title, @product.title
+
+.page-header
+  %h1= @product.title
+  .actions
+    - if policy(@product).edit?
+      = link_to "Edit", edit_product_path(@product), class: "button button-secondary"
+    - if policy(@product).destroy?
+      = button_to "Delete", @product, method: :delete, class: "button button-danger", form: { onsubmit: "return confirm('Delete this product?')" }
+
+.product-detail
+  = product_image(@product, size: "large")
+  .card
+    %dl.details
+      %dt SKU
+      %dd= @product.sku
+      %dt Price
+      %dd= money(@product.price_cents)
+      %dt Stock
+      %dd{ class: ("low-stock" if @product.stock <= 3) }= @product.stock
+      %dt Added
+      %dd= l(@product.created_at, format: :long)
+
+= link_to "Back to products", products_path

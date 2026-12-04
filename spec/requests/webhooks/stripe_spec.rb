@@ -1,22 +1,41 @@
 require "rails_helper"
 
-RSpec.describe "Payment webhooks" do
+RSpec.describe "Stripe webhooks" do
+  let(:secret) { "whsec_test" }
   let(:order) { create(:order) }
-  let(:body) { { id: "evt_123", type: "payment.succeeded", data: { order_id: order.id } }.to_json }
-
-  def deliver(payload = body, signature: sign(payload))
-    post "/webhooks/payments", params: payload, headers: { "Content-Type" => "application/json", "X-Signature" => signature }
+  let(:body) do
+    { id: "evt_123", type: "checkout.session.completed",
+      data: { object: { id: "cs_123", payment_status: "paid", metadata: { order_id: order.id.to_s } } } }.to_json
   end
 
-  def sign(payload)
-    OpenSSL::HMAC.hexdigest("SHA256", Rails.configuration.x.payment_webhook_secret, payload)
+  around do |example|
+    original = Rails.configuration.x.stripe_webhook_secret
+    Rails.configuration.x.stripe_webhook_secret = secret
+    example.run
+  ensure
+    Rails.configuration.x.stripe_webhook_secret = original
+  end
+
+  def deliver(payload = body, signature: sign(payload))
+    post "/webhooks/stripe", params: payload, headers: { "Content-Type" => "application/json", "Stripe-Signature" => signature }
+  end
+
+  def sign(payload, timestamp: Time.now)
+    signature = Stripe::Webhook::Signature.compute_signature(timestamp, payload, secret)
+    Stripe::Webhook::Signature.generate_header(timestamp, signature)
   end
 
   it "rejects a request with a bad signature" do
-    deliver(signature: "forged")
+    deliver(signature: "t=1,v1=forged")
 
     expect(response).to have_http_status(:unauthorized)
     expect(WebhookEvent.count).to eq(0)
+  end
+
+  it "rejects an old signature to stop replays" do
+    deliver(signature: sign(body, timestamp: 1.hour.ago))
+
+    expect(response).to have_http_status(:unauthorized)
   end
 
   it "stores the event and enqueues processing" do
@@ -24,7 +43,7 @@ RSpec.describe "Payment webhooks" do
 
     expect(response).to have_http_status(:accepted)
     event = WebhookEvent.sole
-    expect(event.external_id).to eq("evt_123")
+    expect(event).to have_attributes(provider: "stripe", external_id: "evt_123", event_type: "checkout.session.completed")
     expect(ProcessWebhookEventJob.jobs.map { |job| job["args"] }).to eq([ [ event.id ] ])
   end
 

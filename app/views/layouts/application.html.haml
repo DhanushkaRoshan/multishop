@@ -1,0 +1,33 @@
+!!!
+%html
+  %head
+    %meta{ charset: "utf-8" }
+    %meta{ name: "viewport", content: "width=device-width,initial-scale=1" }
+    %title= content_for?(:title) ? "#{yield(:title)} · MultiShop" : "MultiShop"
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag "application"
+  %body
+    - if authenticated?
+      %header.topbar
+        .topbar-inner
+          = link_to root_path, class: "brand" do
+            MultiShop
+            %span.brand-shop= current_shop.name
+          %nav.main-nav
+            = nav_link "Dashboard", root_path
+            = nav_link "Products", products_path
+            = nav_link "Orders", orders_path
+            - if policy(User).index?
+              = nav_link "Team", users_path
+            - if policy(current_shop).update?
+              = nav_link "Settings", edit_shop_path
+          .account
+            = link_to "View store", storefront_root_path(current_shop.slug), target: "_blank"
+            = link_to current_user.name, edit_profile_path
+            %span.role= current_user.role
+            = button_to "Sign out", session_path, method: :delete, class: "link-button"
+    %main{ class: authenticated? ? "container" : "container narrow" }
+      - flash.each do |type, message|
+        .flash{ class: "flash-#{type}" }= message
+      = yield
