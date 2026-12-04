@@ -1,4 +1,15 @@
 FactoryBot.define do
+  factory :user do
+    shop
+    sequence(:name) { |n| "User #{n}" }
+    sequence(:email_address) { |n| "user#{n}@example.com" }
+    password { "password123" }
+    role { "staff" }
+
+    trait(:admin) { role { "admin" } }
+    trait(:manager) { role { "manager" } }
+  end
+
   factory :shop do
     sequence(:name) { |n| "Shop #{n}" }
   end

@@ -1,0 +1,23 @@
+- content_for :title, "My profile"
+
+.page-header
+  %h1 My profile
+
+.card
+  = render "shared/errors", record: @user
+
+  = form_with model: @user, url: profile_path, method: :patch do |form|
+    .field
+      = form.label :name
+      = form.text_field :name, required: true
+    .field
+      = form.label :email_address
+      = form.email_field :email_address, required: true
+    .field
+      = form.label :password, "New password"
+      = form.password_field :password, autocomplete: "new-password", maxlength: 72
+      .hint Leave blank to keep your current password.
+    .field
+      = form.label :password_confirmation
+      = form.password_field :password_confirmation, autocomplete: "new-password", maxlength: 72
+    = form.submit "Save profile"
