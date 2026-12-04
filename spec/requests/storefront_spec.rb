@@ -25,6 +25,15 @@ RSpec.describe "Storefront" do
     expect(response.body).not_to include("Foreign Hat")
   end
 
+  it "filters products by a search term" do
+    create(:product, shop: shop, title: "Wool Scarf")
+
+    get storefront_root_path(shop.slug), params: { q: "hood" }
+
+    expect(response.body).to include("Hoodie", "1 result")
+    expect(response.body).not_to include("Wool Scarf")
+  end
+
   it "shows product images in the store" do
     hoodie.image.attach(fixture_file_upload("hoodie.png", "image/png"))
 

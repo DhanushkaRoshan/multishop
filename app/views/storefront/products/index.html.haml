@@ -1,8 +1,27 @@
-.page-header
-  %h1= @shop.name
+- content_for :hero do
+  %section.store-hero
+    .store-hero-inner
+      .store-monogram= @shop.name.first.upcase
+      %h1.store-name= @shop.name
+      %p.store-tagline Thoughtfully made goods, shipped from our shop to your door.
+      = form_with url: storefront_root_path(@shop.slug), method: :get, class: "store-search", role: "search" do
+        %svg.store-search-icon{ viewBox: "0 0 24 24", width: 18, height: 18, "aria-hidden": "true" }
+          %circle{ cx: 11, cy: 11, r: 7, fill: "none", stroke: "currentColor", "stroke-width": 2 }
+          %line{ x1: 16.5, y1: 16.5, x2: 21, y2: 21, stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round" }
+        = search_field_tag :q, @query, placeholder: "Search products", "aria-label": "Search products", autocomplete: "off"
+        = submit_tag "Search", name: nil
+
+- if @query.present?
+  .search-summary
+    %span
+      #{pluralize(@products.size, "result")} for
+      %strong “#{@query}”
+    = link_to "Clear search", storefront_root_path(@shop.slug)
 
 - if @products.any?
   .product-grid
     = render partial: "product_tile", collection: @products, as: :product
+- elsif @query.present?
+  %p.empty No products match your search. Try a different word.
 - else
   %p.empty This shop has no products yet. Check back soon.

@@ -34,3 +34,6 @@
 
 
 .DS_Store
+
+# Ignore generated seed product images.
+/db/seeds/images/

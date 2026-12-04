@@ -10,13 +10,16 @@
   %body.store
     %header.topbar
       .topbar-inner
-        = link_to @shop.name, storefront_root_path(@shop.slug), class: "brand"
+        = link_to storefront_root_path(@shop.slug), class: "brand" do
+          %span.brand-mark= @shop.name.first.upcase
+          = @shop.name
         %nav.main-nav
           = link_to "Products", storefront_root_path(@shop.slug)
         = link_to storefront_cart_path(@shop.slug), class: "cart-link" do
           Cart
           - if cart.count.positive?
             %span.cart-count= cart.count
+    = yield :hero
     %main.container
       - flash.each do |type, message|
         .flash{ class: "flash-#{type}" }= message
