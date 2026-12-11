@@ -18,7 +18,7 @@ gem "propshaft", "~> 1.3"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1"
 
-gem "sidekiq", "~> 8.0"
+gem "sidekiq", "~> 8.1"
 gem "haml-rails", "~> 3.1"
 gem "pundit", "~> 2.5"
 gem "stripe", "~> 21.1"
