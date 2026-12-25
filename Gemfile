@@ -21,7 +21,7 @@ gem "bcrypt", "~> 3.1"
 gem "sidekiq", "~> 8.0"
 gem "haml-rails", "~> 3.1"
 gem "pundit", "~> 2.5"
-gem "stripe", "~> 21.1"
+gem "stripe", "~> 22.0"
 
 group :development, :test do
   gem "dotenv-rails"
