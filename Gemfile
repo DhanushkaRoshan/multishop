@@ -25,7 +25,7 @@ gem "stripe", "~> 21.1"
 
 group :development, :test do
   gem "dotenv-rails"
-  gem "rspec-rails", "~> 8.0"
+  gem "rspec-rails", "~> 8.1"
   gem "factory_bot_rails"
 
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
